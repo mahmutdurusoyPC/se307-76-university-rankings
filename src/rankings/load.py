@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .clean import clean_cwur, clean_shanghai, clean_times, combine
+from .clean import (clean_cwur, clean_shanghai, clean_times, combine,
+                    fill_missing_countries)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
@@ -40,8 +41,9 @@ def load_clean(raw_dir=RAW_DIR):
     """One long table: system, year, university, university_key,
     country, rank, score."""
     raw = load_raw(raw_dir)
-    return combine(
+    rankings = combine(
         clean_times(raw["times"]),
         clean_shanghai(raw["shanghai"], raw["school_country"]),
         clean_cwur(raw["cwur"]),
     )
+    return fill_missing_countries(rankings)

@@ -2,8 +2,8 @@ import math
 
 import pandas as pd
 
-from rankings.clean import (clean_cwur, clean_shanghai, clean_times, combine,
-                            female_share, normalise_columns, normalise_country,
+from rankings.clean import (base_name, clean_cwur, clean_shanghai, clean_times,
+                            combine, female_share, fill_missing_countries, normalise_columns, normalise_country,
                             normalise_name, parse_rank, to_number, wide_ranks)
 
 
@@ -46,6 +46,38 @@ def test_normalise_country():
     assert normalise_country("USA") == "United States of America"
     assert normalise_country("Unted Kingdom") == "United Kingdom"
     assert normalise_country("Turkey") == "Turkey"
+    assert normalise_country("Slovak Republic") == "Slovakia"
+
+
+def test_campus_names_stay_separate_but_share_a_base():
+    madison = "University of Wisconsin - Madison"
+    milwaukee = "University of Wisconsin - Milwaukee"
+    assert normalise_name(madison) != normalise_name(milwaukee)
+    assert base_name(madison) == base_name(milwaukee) == "university of wisconsin"
+
+
+def test_shanghai_country_found_through_base_name():
+    shanghai = pd.DataFrame({
+        "world_rank": ["22"], "university_name": ["University of Michigan - Ann Arbor"],
+        "total_score": ["44.5"], "year": [2015],
+    })
+    school_country = pd.DataFrame({
+        "school_name": ["University of Michigan"],
+        "country": ["United States of America"],
+    })
+    cleaned = clean_shanghai(shanghai, school_country)
+    assert cleaned.loc[0, "country"] == "United States of America"
+
+
+def test_fill_missing_countries_uses_other_systems():
+    long_df = pd.DataFrame({
+        "system": ["ARWU", "THE"], "year": [2015, 2015],
+        "university": ["Weizmann Institute of Science"] * 2,
+        "university_key": ["weizmann institute of science"] * 2,
+        "country": [None, "Israel"], "rank": [92.0, 138.0], "score": [None, 55.0],
+    })
+    filled = fill_missing_countries(long_df)
+    assert (filled["country"] == "Israel").all()
 
 
 def _sample():

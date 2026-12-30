@@ -1,5 +1,10 @@
 """Run the pipeline: load -> clean -> save (analysis and plots come next)."""
-from rankings.load import PROCESSED_DIR, load_clean
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from rankings.load import PROCESSED_DIR, load_clean  # noqa: E402
 
 
 def main():

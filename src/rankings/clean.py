@@ -26,6 +26,7 @@ COUNTRY_ALIASES = {
     "republic of korea": "South Korea",
     "korea": "South Korea",
     "turkiye": "Turkey",
+    "slovak republic": "Slovakia",
 }
 
 # Same university, different names in different systems.
@@ -40,6 +41,12 @@ UNIVERSITY_ALIASES = {
     "university of california berkeley": "university of california berkeley",
     "uc berkeley": "university of california berkeley",
     "imperial college of science technology and medicine": "imperial college london",
+    # ARWU names -> names used in school_and_country_table.csv
+    "university of munich": "lmu munich",
+    "technical university munich": "technical university of munich",
+    "university of heidelberg": "heidelberg university",
+    "moscow state university": "lomonosov moscow state university",
+    "university of goettingen": "university of gottingen",
 }
 
 _STOP_PREFIXES = ("the ",)
@@ -112,6 +119,15 @@ def normalise_name(name):
     return UNIVERSITY_ALIASES.get(text, text)
 
 
+def base_name(name):
+    """Name without a campus part: 'University of Michigan - Ann Arbor'
+    -> 'university of michigan'. Only used to look up a country, because
+    'University of Wisconsin - Madison' and '- Milwaukee' are different."""
+    if pd.isna(name):
+        return np.nan
+    return normalise_name(re.split(r"\s+-\s+", str(name))[0])
+
+
 def normalise_country(country):
     if pd.isna(country):
         return np.nan
@@ -154,7 +170,9 @@ def clean_shanghai(raw, school_country=None):
         sc = normalise_columns(school_country)
         sc["key"] = sc["school_name"].map(normalise_name)
         lookup = sc.drop_duplicates("key").set_index("key")["country"]
-        df["country"] = df["university_name"].map(normalise_name).map(lookup)
+        full = df["university_name"].map(normalise_name).map(lookup)
+        base = df["university_name"].map(base_name).map(lookup)
+        df["country"] = full.fillna(base)
     return _finish(df, "ARWU", "university_name", "total_score")
 
 
@@ -167,6 +185,18 @@ def clean_cwur(raw):
 def combine(*frames):
     """Stack cleaned tables into one long table."""
     return pd.concat(frames, ignore_index=True)
+
+
+def fill_missing_countries(long_df):
+    """ARWU has no country column and its lookup table misses many schools.
+    Fill a missing country from the same university in another system."""
+    known = (long_df.dropna(subset=["country"])
+             .groupby("university_key")["country"]
+             .agg(lambda s: s.mode().iloc[0]))
+    out = long_df.copy()
+    missing = out["country"].isna()
+    out.loc[missing, "country"] = out.loc[missing, "university_key"].map(known)
+    return out
 
 
 def wide_ranks(long_df, year):
