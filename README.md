@@ -32,8 +32,10 @@ and by the metrics behind the total score, with a focus on Turkish universities.
 ## Project structure
 - `src/rankings/load.py` – reads the raw CSV files
 - `src/rankings/clean.py` – rank and number parsing, name and country matching
+- `src/rankings/explore.py` – helpers for the exploration notebook
 - `tests/` – unit tests for loading and cleaning
-- `notebooks/` – exploration and analysis notebooks
+- `notebooks/01_exploration.ipynb` – first look at the data: coverage by year, missing values
+- `notebooks/` – analysis notebooks
 - `reports/figures/` – generated charts
 
 ## Findings
