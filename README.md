@@ -33,9 +33,11 @@ and by the metrics behind the total score, with a focus on Turkish universities.
 - `src/rankings/load.py` – reads the raw CSV files
 - `src/rankings/clean.py` – rank and number parsing, name and country matching
 - `src/rankings/explore.py` – helpers for the exploration notebook
+- `src/rankings/analyze.py` – comparisons by country and by year
+- `src/rankings/plots.py` – charts (saved to `reports/figures/`)
 - `tests/` – unit tests for loading and cleaning
 - `notebooks/01_exploration.ipynb` – first look at the data: coverage by year, missing values
-- `notebooks/` – analysis notebooks
+- `notebooks/02_country_and_year.ipynb` – top-100 places by country and year, median rank by country, biggest risers and fallers
 - `reports/figures/` – generated charts
 
 ## Findings
